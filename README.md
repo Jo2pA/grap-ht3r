@@ -2,6 +2,8 @@
 
 **知能を接ぎ木する者（グラフター）。**
 
+初公開：2026-12-26 11:06 JST
+
 *Grap:Ht3r is a research project on getting useful work out of small local models by composing them with planners, plain code and checkers, instead of making the model bigger. The documentation is in Japanese.*
 
 - **Graph** … 知能をつなぐ構造
