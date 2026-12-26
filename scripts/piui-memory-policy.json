@@ -1,0 +1,14 @@
+{
+  "coldStart": {
+    "availableGiB": 13.5,
+    "memoryPressureFreePercent": 70
+  },
+  "taskStart": {
+    "readOnlyGiB": 7.5,
+    "p1FixtureGiB": 12.5
+  },
+  "activeRun": {
+    "stopNewTasksGiB": 4,
+    "strongWarningGiB": 2
+  }
+}

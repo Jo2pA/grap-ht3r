@@ -1,0 +1,38 @@
+// Unit check of guard.js without a model. Rerun: node guard/test_guard.mjs  (from agent-test/)
+import { makeGuard, isOutside } from "./guard.js";
+import path from "node:path";
+const ws = path.resolve("stage_b_ws");
+const cases = [];
+const ok = (name, cond) => { cases.push([name, !!cond]); };
+ok("'/' outside", isOutside(ws, "/"));
+ok("'~' outside", isOutside(ws, "~"));
+ok("parent outside", isOutside(ws, ".."));
+ok("abs parent outside", isOutside(ws, path.dirname(ws)));
+ok("'.' inside", !isOutside(ws, "."));
+ok("'src' inside", !isOutside(ws, "src"));
+ok("abs inside", !isOutside(ws, path.join(ws, "src")));
+ok("empty inside", !isOutside(ws, ""));
+let g = makeGuard({ cwd: ws, budget: 12 });
+ok("1st find allowed", g("find", { pattern: "*.py" }) === undefined);
+ok("2nd same find blocked", g("find", { pattern: "*.py" })?.block && !g.terminate);
+const r3 = g("find", { pattern: "*.py" });
+ok("3rd same find terminates", r3?.block && r3?.terminate);
+ok("after stop everything blocked", g("read", { path: "README.md" })?.terminate);
+g = makeGuard({ cwd: ws, budget: 12 });
+ok("ls / blocked", g("ls", { path: "/" })?.block);
+ok("ls / not terminate", !g("ls", { path: "/Users" })?.terminate);
+g = makeGuard({ cwd: ws, budget: 3 });
+g("ls", {}); g("read", { path: "a" }); g("read", { path: "b" });
+ok("budget exceeded terminates", g("read", { path: "c" })?.terminate);
+g = makeGuard({ cwd: ws, budget: 12 });
+g("read", { path: "src/app.py" }); g("edit", { path: "src/app.py", oldText: "a", newText: "b" });
+ok("v1: re-read after edit blocked", g("read", { path: "src/app.py" })?.block);
+g = makeGuard({ cwd: ws, budget: 12, rereadAfterEdit: true });
+g("read", { path: "src/app.py" }); g("edit", { path: "src/app.py", oldText: "a", newText: "b" });
+ok("v2: re-read after edit allowed", g("read", { path: "src/app.py" }) === undefined);
+ok("v2: second re-read blocked", g("read", { path: "src/app.py" })?.block);
+ok("v2: other file record kept", (g("read", { path: "x" }), g("read", { path: "x" }))?.block);
+let fail = 0;
+for (const [n, c] of cases) { console.log(c ? "ok  " : "FAIL", n); fail += !c; }
+console.log(fail ? `FAILED ${fail}/${cases.length}` : `all ${cases.length} passed`);
+process.exit(fail ? 1 : 0);

@@ -1,0 +1,24 @@
+// Unit check of check.js and count_tool.js. Rerun: node guard/test_check_count.mjs  (from agent-test/)
+import { checkFile } from "./check.js";
+import { countLines } from "./count_tool.js";
+import fs from "node:fs"; import os from "node:os"; import path from "node:path";
+const t = fs.mkdtempSync(path.join(os.tmpdir(), "chk-")); let fail = 0;
+const ok = (n, c) => { console.log(c ? "ok  " : "FAIL", n); fail += !c; };
+fs.writeFileSync(path.join(t, "a.json"), '{"v": 2.3.1}'); fs.writeFileSync(path.join(t, "b.json"), '{"v": "2.3.1"}');
+fs.writeFileSync(path.join(t, "c.py"), "def f(:\n"); fs.writeFileSync(path.join(t, "d.py"), "x = 1\n");
+ok("bad json flagged", checkFile(t, "a.json")[0].includes("FAILED"));
+ok("good json ok", checkFile(t, "b.json")[0].includes("valid JSON"));
+ok("bad py flagged", checkFile(t, "c.py")[0]?.includes("FAILED"));
+ok("good py silent", checkFile(t, "d.py").length === 0);
+ok("test cmd fail reported", checkFile(t, "d.py", "echo boom; exit 1")[0].includes("boom"));
+ok("test cmd pass reported", checkFile(t, "d.py", "echo 2 tests passed")[0].includes("2 tests passed"));
+const ws = path.resolve("results/stage_f_ws");
+const r = countLines(ws, "test");
+ok("count test = 6", r.rows.length === 6);
+ok("longest ui-rendering 301", r.rows[0].file.endsWith("ui-rendering.test.mjs") && r.rows[0].lines === 301);
+ok("shortest security-host 24", r.rows[5].file.endsWith("security-host.test.mjs") && r.rows[5].lines === 24);
+const m = countLines(ws, ".", "*.mjs");
+ok("top-level mjs = 4, app.mjs 1050", m.rows.length === 4 && m.rows[0].file === "app.mjs" && m.rows[0].lines === 1050);
+ok("outside blocked", !!countLines(ws, "/").error && !!countLines(ws, "..").error);
+fs.rmSync(t, { recursive: true });
+console.log(fail ? `FAILED ${fail}` : "all passed"); process.exit(fail ? 1 : 0);

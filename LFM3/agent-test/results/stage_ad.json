@@ -1,0 +1,20 @@
+{
+  "nouls": {
+    "changes_files": {
+      "type": "noul",
+      "instructions": "Does `request` ask the assistant to change files in the project?",
+      "criteria": {
+        "true": "The user wants code, text or settings in files modified, added, deleted, renamed or moved.",
+        "false": "The user only wants an answer, and every file stays as it is."
+      }
+    },
+    "counts": {
+      "type": "noul",
+      "instructions": "Does `request` ask to count files or lines, or to find which file or folder has the most or fewest lines or files?",
+      "criteria": {
+        "true": "The answer needs numbers of files or numbers of lines, for example how many files, or the longest or shortest file.",
+        "false": "The answer needs no count of files or lines, for example where something is, what a value is, or what code does."
+      }
+    }
+  }
+}

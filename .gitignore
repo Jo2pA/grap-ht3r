@@ -1,0 +1,11 @@
+*.gguf
+*.safetensors
+auth.json
+models.json
+*.log
+*.jsonl
+__pycache__/
+.venv/
+node_modules/
+.env*
+token*.txt

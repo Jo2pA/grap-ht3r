@@ -1,0 +1,6 @@
+[
+ {"name": "rice", "qty": 5, "unit": "kg"},
+ {"name": "egg", "qty": 2, "unit": "pcs"},
+ {"name": "milk", "qty": 1, "unit": "l"},
+ {"name": "sugar", "qty": 300, "unit": "grams"}
+]

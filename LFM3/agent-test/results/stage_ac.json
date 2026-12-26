@@ -1,0 +1,13 @@
+{
+  "questions": {
+    "route": {
+      "type": "choice",
+      "instructions": "A user gave this request to a coding assistant working in a project folder. What kind of work does the request ask for?",
+      "criteria": {
+        "edit": "The request asks to change the project: modify, add, delete, rename, move, create or fix code, text or settings in files.",
+        "count": "The request asks to count files or lines, or to find the file with the most or fewest lines (the longest or shortest file), or the folder with the most files.",
+        "read": "The request only asks a question that is answered by reading files (where something is, what a value is, what code does, list matches). Nothing is changed and no files or lines are counted."
+      }
+    }
+  }
+}

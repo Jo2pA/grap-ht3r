@@ -1,0 +1,121 @@
+{
+  "$schema": "https://pi.dev/schemas/models.schema.json",
+  "providers": {
+    "bonsai-mlx": {
+      "baseUrl": "http://127.0.0.1:8081/v1",
+      "api": "openai-completions",
+      "apiKey": "local-no-auth",
+      "models": [
+        {
+          "id": "/Users/YOU/Desktop/Void/Bonsai2/models/Ternary-Bonsai-2-27B-mlx-2bit",
+          "name": "Bonsai 2 27B MLX",
+          "reasoning": true,
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 262144,
+          "maxTokens": 16384,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          }
+        }
+      ]
+    },
+    "lfm3-local": {
+      "baseUrl": "http://127.0.0.1:8083/v1",
+      "api": "openai-completions",
+      "apiKey": "local-no-auth",
+      "models": [
+        {
+          "id": "LFM3-1.7B",
+          "name": "LFM3 1.7B (llama.cpp, thinking)",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "contextWindow": 32768,
+          "maxTokens": 6144,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          }
+        }
+      ]
+    },
+    "lfm25-local": {
+      "baseUrl": "http://127.0.0.1:8085/v1",
+      "api": "openai-completions",
+      "apiKey": "local-no-auth",
+      "models": [
+        {
+          "id": "LFM2.5-8B-A1B",
+          "name": "LFM2.5 8B-A1B (llama.cpp)",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "contextWindow": 32768,
+          "maxTokens": 6144,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          }
+        }
+      ]
+    },
+    "minicpm5-local": {
+      "baseUrl": "http://127.0.0.1:8141/v1",
+      "api": "openai-completions",
+      "apiKey": "local-no-auth",
+      "models": [
+        {
+          "id": "/Users/YOU/Desktop/Void/MiniCPM5/model",
+          "name": "MiniCPM5 15B-A2.5B (mlx-vlm, MLX 4-bit)",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "contextWindow": 32768,
+          "maxTokens": 6144,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          }
+        }
+      ]
+    },
+    "bonsai25-local": {
+      "baseUrl": "http://127.0.0.1:8142/v1",
+      "api": "openai-completions",
+      "apiKey": "local-no-auth",
+      "models": [
+        {
+          "id": "/Users/YOU/Desktop/Void/Bonsai25/model",
+          "name": "Ternary Bonsai 2.5 27B (mlx-vlm, MLX 2-bit)",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "contextWindow": 32768,
+          "maxTokens": 6144,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          }
+        }
+      ]
+    }
+  }
+}

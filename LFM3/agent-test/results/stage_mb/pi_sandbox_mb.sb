@@ -1,0 +1,14 @@
+(version 1)
+(allow default)
+(deny file-write*)
+(allow file-write*
+  (subpath (param "WS"))
+  (subpath "/Users/YOU/Desktop/Void/LFM3/agent-test/results")
+  (subpath "/Users/YOU/Desktop/Void/LFM3/agent-test/pi-agent")
+  (subpath "/private/tmp") (subpath "/private/var/folders")
+  (literal "/dev/null") (literal "/dev/tty") (regex #"^/dev/fd/") (regex #"^/dev/ttys"))
+(deny file-read*
+  (subpath "/Users/YOU/.pi") (subpath "/Users/YOU/.ssh") (subpath "/Users/YOU/.codex")
+  (literal "/Users/YOU/Desktop/Void/bonsai/pi/agent/auth.json"))
+(deny network-outbound)
+(allow network-outbound (remote ip "localhost:8142") (remote unix-socket))

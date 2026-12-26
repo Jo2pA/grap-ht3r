@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#7A2333">
+  <title>Grap:Ht3r</title>
+  <style nonce="__NONCE__">
+    /* 2026-11-16: EMBER-like look (palette and layout from the mothership's lfm3-chat.html). Element ids and behaviour are unchanged. */
+    :root { --e1:#8B2A3A; --e2:#6E1F2D; --bg:#FAF7F3; --card:#fff; --ink:#3a2e2c; --mut:#a39893; --line:#eee6e0; --soft:#f1e8e3; --warn:#9a5a27; color-scheme:light }
+    * { box-sizing:border-box } html,body { margin:0; height:100% }
+    body { font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; background:#efe9e3; color:var(--ink); -webkit-font-smoothing:antialiased }
+    .app { position:relative; margin:0 auto; max-width:780px; height:100dvh; background:var(--bg); display:flex; flex-direction:column; overflow:hidden; overflow:clip }
+    @media (min-width:820px) { body { display:flex; align-items:center; justify-content:center } .app { width:780px; height:min(940px,96dvh); border-radius:32px; box-shadow:0 20px 60px rgba(80,30,40,.18) } }
+    header { position:relative; flex:none; color:#fff; background:linear-gradient(160deg,#9a3446,var(--e1) 45%,var(--e2)); padding:calc(env(safe-area-inset-top) + 10px) 16px 30px }
+    header .wave { position:absolute; left:0; right:0; bottom:-1px; width:100%; height:26px; display:block }
+    .bar { display:flex; align-items:center; gap:12px }
+    .mascot { width:46px; height:46px; flex:none; border-radius:50%; background:#fff6ef; display:grid; place-items:center; box-shadow:0 6px 18px rgba(0,0,0,.18) }
+    .mascot svg { width:34px; height:34px }
+    .ttl { flex:1; min-width:0 }
+    h1 { margin:0; font-size:17px; font-weight:700; letter-spacing:.24em }
+    .model { font-size:12px; opacity:.88; overflow-wrap:anywhere }
+    .st { font-size:12px; margin-top:2px; overflow-wrap:anywhere; display:flex; align-items:center; gap:6px }
+    .st::before { content:""; flex:none; width:7px; height:7px; border-radius:50%; background:#ffd2a6; box-shadow:0 0 6px #ffb27a }
+    .st.warning::before { background:#ffe08a; box-shadow:0 0 6px #ffcf4d }
+    .ib { width:40px; height:40px; flex:none; border:0; background:rgba(255,255,255,.14); border-radius:14px; color:#fff; display:grid; place-items:center; cursor:pointer; padding:0 }
+    .ib svg { width:20px; height:20px }
+    .strip { flex:none; padding:2px 16px 6px; font-size:11.5px; color:var(--mut); font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
+    .strip.warning { color:var(--warn) }
+    #log { flex:1; min-height:0; overflow-y:auto; padding:6px 14px 10px; -webkit-overflow-scrolling:touch }
+    .card { background:var(--card); border-radius:20px; padding:12px 14px; margin:6px 0 12px; box-shadow:0 4px 14px rgba(110,31,45,.07) }
+    .card > summary { cursor:pointer; list-style:none; font-weight:600; color:var(--e2); font-size:14px }
+    .card > summary::before { content:"▸ " } .card[open] > summary::before { content:"▾ " }
+    .field { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:10px }
+    .field > .label:first-child { flex:0 0 100% ; margin:0 }
+    #saveResults { width:auto; flex:none; margin:0 6px 0 0; vertical-align:-2px; accent-color:var(--e1) }
+    .label { font-size:12.5px; color:#7c6f6a; overflow-wrap:anywhere }
+    .status { color:#44734a; font-size:13px; overflow-wrap:anywhere }
+    .warning { color:var(--warn); font-size:13px; overflow-wrap:anywhere }
+    .memory { font-variant-numeric:tabular-nums }
+    select,input,textarea { font:inherit; font-size:16px; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:14px; padding:9px 12px; max-width:100% }
+    select { flex:1 1 14rem } input { flex:1 1 16rem; min-width:0 }
+    button { font:inherit; cursor:pointer } button:disabled { cursor:not-allowed; opacity:.5 }
+    .btn { border:0; border-radius:16px; padding:10px 16px; font-size:14.5px; background:var(--e1); color:#fff }
+    .btn.g { background:var(--soft); color:var(--e2) }
+    #modeHelp { margin-top:10px } #memory,#memoryWarning { margin-top:6px }
+    .empty { text-align:center; color:var(--mut); font-size:14px; margin:26px 0; line-height:1.8 }
+    #messages:not(:empty) + .empty { display:none }
+    #messages .row { display:flex; flex-direction:column; margin:10px 0 }
+    #messages .row > strong { font-size:11px; font-weight:500; color:var(--mut); margin:0 8px 3px }
+    #messages .row > span, #messages .row > div { max-width:86%; padding:11px 15px; border-radius:20px; font-size:15px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere }
+    #messages .row.user { align-items:flex-end }
+    #messages .row.user > span { background:linear-gradient(150deg,var(--e1),var(--e2)); color:#fff; border-bottom-right-radius:6px; box-shadow:0 4px 12px rgba(110,31,45,.25) }
+    #messages .row.assistant > div { background:var(--card); border-bottom-left-radius:6px; box-shadow:0 4px 14px rgba(110,31,45,.07) }
+    #messages .row.tool { margin:4px 0 } #messages .row.tool > strong { display:none }
+    #messages .row.tool > span { max-width:94%; padding:5px 11px; border-radius:12px; background:#f6efeb; color:#7c6f6a; font-size:12.5px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace }
+    #messages .row.error > span { background:#fbefe6; color:var(--warn); font-size:13.5px; border-radius:14px }
+    #resultPanel pre, pre { margin:6px 0 0; overflow:auto; max-height:32vh; padding:10px 12px; border-radius:14px; background:#2b1f22; color:#f6e9e4; font-size:12.5px; white-space:pre-wrap; overflow-wrap:anywhere }
+    #changedFiles { margin-top:6px }
+    .composer { flex:none; padding:8px 12px calc(env(safe-area-inset-bottom) + 10px); background:var(--bg) }
+    .box { display:flex; align-items:flex-end; gap:6px; background:#fff; border-radius:26px; padding:6px 6px 6px 14px; box-shadow:0 4px 16px rgba(110,31,45,.08); border:1px solid var(--line) }
+    .box textarea { flex:1; border:0; outline:0; resize:none; background:transparent; padding:8px 2px; min-height:40px; max-height:160px; line-height:1.4; border-radius:0 }
+    .box textarea::placeholder { color:#c2b8b2 }
+    .ic { width:40px; height:40px; flex:none; border:0; border-radius:50%; display:grid; place-items:center; padding:0 }
+    .ic svg { width:20px; height:20px }
+    .send { background:linear-gradient(150deg,var(--e1),var(--e2)); color:#fff }
+    .stop { background:#fff; color:var(--e1); border:1.5px solid var(--e1) }
+    .panel { position:absolute; inset:0; z-index:5; background:var(--bg); transform:translateX(100%); visibility:hidden; transition:transform .3s, visibility .3s; display:flex; flex-direction:column }
+    .app.rv .panel { transform:none; visibility:visible }
+    .ph { display:flex; align-items:center; justify-content:space-between; padding:calc(env(safe-area-inset-top) + 12px) 16px 10px }
+    .ph .ib { background:var(--soft); color:var(--e2) } .ph b { font-size:17px }
+    .pbody { flex:1; min-height:0; overflow-y:auto; padding:0 16px calc(env(safe-area-inset-bottom) + 16px) }
+    #historyMeta { margin:10px 0 }
+    #historyTranscript .row { border-bottom:1px solid var(--line); padding:8px 0; white-space:pre-wrap; overflow-wrap:anywhere; font-size:14px }
+    #historyTranscript .row > strong { color:var(--e2); margin-right:6px }
+    /* Answer check card (2026-11-16) */
+    #messages .row.check { align-items:flex-start; margin-top:2px }
+    .chk { max-width:94%; background:#fff; border:1px solid var(--line); border-radius:16px; padding:10px 14px; font-size:13px; line-height:1.55; box-shadow:0 3px 10px rgba(110,31,45,.06) }
+    .chk b { color:var(--e2) } .chk ul { margin:4px 0 8px; padding-left:1.2em } .chk li { overflow-wrap:anywhere }
+    .chk .ok { color:#44734a } .chk .note { color:var(--mut); font-size:12px; margin-top:6px }
+    /* Markdown in answers (styles from EMBER's .bub.md) */
+    .md { white-space:normal !important }
+    .md>*:first-child { margin-top:0 } .md>*:last-child { margin-bottom:0 }
+    .md p { margin:.45em 0 } .md h1,.md h2,.md h3,.md h4,.md h5,.md h6 { color:var(--e2); margin:.7em 0 .35em; line-height:1.35 }
+    .md h1 { font-size:1.25em } .md h2 { font-size:1.15em } .md h3 { font-size:1.05em } .md h4,.md h5,.md h6 { font-size:1em }
+    .md ul,.md ol { margin:.4em 0; padding-left:1.4em } .md li { margin:.15em 0 } .md li::marker { color:var(--e1) }
+    .md code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.88em; background:#f6ece9; color:var(--e2); border-radius:6px; padding:.1em .35em }
+    .cbk { margin:.6em 0; border-radius:14px; overflow:hidden; background:#2b1f22 }
+    .cbh { display:flex; justify-content:space-between; align-items:center; padding:5px 8px 5px 12px; background:#3a2a2e; color:#e8cfd3; font-size:12px }
+    .ansCopy { margin-top:8px; font-size:12px; padding:4px 10px; width:auto; align-self:flex-start }
+    .cbc { border:0; background:rgba(255,255,255,.12); color:#fff; border-radius:8px; padding:3px 9px; font-size:12px; cursor:pointer }
+    .cbk pre { margin:0; padding:10px 12px; overflow-x:auto; max-height:none; border-radius:0 } .md .cbk pre code { background:none; border-radius:0; color:#f6e9e4; padding:0; font-size:13px; line-height:1.5; white-space:pre }
+    .md blockquote { margin:.5em 0; padding:.2em .8em; border-left:3px solid var(--e1); background:#faf2ef; border-radius:0 10px 10px 0; color:#6b5c58 }
+    .tbw { overflow-x:auto; margin:.5em 0 } .md table { border-collapse:collapse; font-size:.92em }
+    .md th,.md td { border:1px solid var(--line); padding:5px 9px; text-align:left } .md th { background:#f6ece9; color:var(--e2) }
+    .md a { color:var(--e1); text-decoration:underline; text-underline-offset:2px; word-break:break-all }
+    .md hr { border:0; border-top:1px solid var(--line); margin:.8em 0 }
+  </style>
+</head>
+<body>
+<div class="app" id="app">
+  <header>
+    <div class="bar">
+      <div class="mascot" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#8B2A3A"/><stop offset=".55" stop-color="#d9573f"/><stop offset="1" stop-color="#ffb36b"/></linearGradient></defs><path d="M32 6c3 9 14 15 14 29a14 14 0 0 1-28 0c0-8 5-12 7-18 2 4 3 6 6 7-2-7-1-12 1-18z" fill="url(#fl)"/><path d="M32 30c2 4 7 6 7 12a7 7 0 0 1-14 0c0-4 3-6 4-9 1 2 2 3 3 3z" fill="#ffe0b8" opacity=".9"/><circle cx="27" cy="42" r="2.2" fill="#4a1a22"/><circle cx="37" cy="42" r="2.2" fill="#4a1a22"/><path d="M29.5 47q2.5 2 5 0" stroke="#4a1a22" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></div>
+      <div class="ttl">
+        <h1>GRAP:HT3R</h1>
+        <div id="model" class="model">モデル: 未確認</div>
+        <div id="status" class="st">未接続</div>
+      </div>
+      <button class="ib" id="newSession" type="button" disabled aria-label="新しいセッション" title="新しいセッションを始めます（いまの会話を切って、同じモデル・同じ作業フォルダでつなぎ直します）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="ib" id="historyOpen" type="button" aria-label="保存済みセッション"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></button>
+    </div>
+    <svg class="wave" viewBox="0 0 400 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14 C60 26 120 2 200 12 S330 24 400 9 V26 H0z" fill="#FAF7F3"/></svg>
+  </header>
+  <div id="load" class="strip">Macの負荷: 未計測</div>
+  <div id="log">
+    <details id="setup" class="card" open>
+      <summary>接続と設定</summary>
+      <div class="field" aria-live="polite">
+        <label class="label" for="modelChoice">モデル</label>
+        <select id="modelChoice" disabled>
+          <option value="lfm3">LFM3 1.7B（既定・検索つき）</option>
+          <option value="lfm25">LFM2.5 8B-A1B（MoE・検索つき）</option>
+          <option value="minicpm5">MiniCPM5 15B-A2.5B（MoE・検索つき・約10GB）</option>
+          <option value="bonsai25">Bonsai 2.5 27B MLX（検索つき・約9GB）</option>
+          <option value="bonsai">Bonsai 2 27B MLX</option>
+        </select>
+        <button id="modelServerStart" class="btn g" disabled>サーバーを起動</button>
+      </div>
+      <div class="field"><strong id="modelServerStatus" class="label">モデルサーバー状態を確認中…</strong></div>
+      <div class="field">
+        <label class="label" for="mode">実行モード</label>
+        <select id="mode">
+          <option value="read-only">読み取り専用</option>
+          <option value="p1-fixture">P1固定fixture（編集＋独立Verifier）</option>
+          <option value="lfm3-edit">書き換え（LFM3・写しの上で1ファイル）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="label" for="workspace">作業フォルダ</label>
+        <input id="workspace" value="/Users/YOU/Desktop/Void/PiUI" autocomplete="off">
+        <button id="start" class="btn">Piに接続</button>
+        <button id="disconnect" class="btn" disabled title="Piとの接続を切ります。切ったあとモデルを切り替えられます。">切断</button>
+      </div>
+      <div class="field"><label class="label" for="saveResults"><input type="checkbox" id="saveResults"> 結果を作業フォルダにも保存する（回答とモデル選びを md で。上書きしない）</label></div>
+      <div id="modeHelp" class="label">Piに接続する前にモデルサーバーを利用可能にしてください。必要なときは上のボタンから選んだモデルのサーバーを起動できます。LFM3では読み取り専用の道具に加えてWiki検索・Web検索が使えます（P1固定fixtureはBonsai 2のみ）。作業フォルダ表示だけでは読取範囲を制限しません。</div>
+      <div id="memory" class="memory label">使用可能メモリ: 未計測</div>
+      <div id="memoryWarning" class="warning" role="status" aria-live="polite" hidden></div>
+    </details>
+    <details id="scoutCard" class="card">
+      <summary>調べ方の型: モデル選び</summary>
+      <div class="label" id="scoutHelp">系列名を入れると、Hugging Face の公式アカウントから「重みが公開されている最新世代の最小モデル」を選び、この Mac に入るかを調べます。選ぶ・計算する・結論を書くのはコードで、LFM3 は原文の抜き出しと要約だけをします。Pi への接続は要りません。</div>
+      <div class="field">
+        <label class="label" for="scoutWord">系列名</label>
+        <input id="scoutWord" placeholder="例: Wan、LTX、LFM" autocomplete="off">
+        <input id="scoutOrg" placeholder="公式アカウント（空なら自動で推定）" autocomplete="off">
+        <button id="scoutRun" class="btn" type="button">調べる</button>
+      </div>
+      <div id="scoutStatus" class="label" aria-live="polite"></div>
+    </details>
+    <section id="messages" aria-live="polite"></section>
+    <div class="empty">こんにちは、Pi です。<br>この Mac の中だけで、読んで・調べて・お応えします。</div>
+    <section id="resultPanel" class="card" hidden>
+      <div id="resultSummary" class="status"></div>
+      <div id="changedFiles" class="label"></div>
+      <details><summary class="label" id="diffLabel">Git差分</summary><pre id="diff"></pre></details>
+    </section>
+  </div>
+  <section class="composer">
+    <div class="box">
+      <textarea id="prompt" rows="1" placeholder="依頼を入力…" enterkeyhint="send"></textarea>
+      <button id="abort" class="ic stop" disabled aria-label="停止" title="停止"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2"/></svg></button>
+      <button id="send" class="ic send" disabled aria-label="送信" title="送信"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
+    </div>
+  </section>
+  <div class="panel" id="historyPanel">
+    <div class="ph"><button class="ib" id="historyClose" type="button" aria-label="戻る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b>保存済みセッション</b><button id="historyRefresh" class="ib" type="button" aria-label="履歴を更新" title="履歴を更新"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg></button></div>
+    <div class="pbody">
+      <div class="field">
+        <label class="label" for="historyRun">セッション</label>
+        <select id="historyRun"><option value="">履歴を読み込み中…</option></select>
+        <button id="historyResume" class="btn" type="button" disabled>このPiセッションを再開</button>
+      </div>
+      <div id="historyMeta" class="label" aria-live="polite">保存済みセッションを読み込んでいます。</div>
+      <div id="historyTranscript" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+  <script nonce="__NONCE__">
+    window.PIUI_TOKEN = "__TOKEN__";
+    window.PIUI_MEMORY_POLICY = __MEMORY_POLICY__;
+  </script>
+  <script nonce="__NONCE__">
+    // 2026-11-16: Markdown renderer copied unchanged from the mothership's EMBER page (lfm3-chat.html, MD-START..MD-END).
+    // It escapes all text first, allows only http(s) links, and escapes code; output is assigned with innerHTML.
+/*MD-START*/
+const MD=(()=>{
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+const LI=/^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
+const FENCE=/^\s*(```|~~~)\s*([\w+#.-]*)\s*$/;
+function inline(raw){
+ const codes=[];let s=raw.replace(/`([^`\n]+)`/g,(_,c)=>{codes.push(c);return "\u0000C"+(codes.length-1)+"\u0000"});
+ s=esc(s);
+ const links=[];
+ s=s.replace(/\[([^\]\n]+)\]\(([^)\s]+)\)/g,(m,t,u)=>{const raw=u.replace(/&amp;/g,"&");if(!/^https?:\/\//i.test(raw))return t;links.push('<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+t+"</a>");return "\u0000L"+(links.length-1)+"\u0000"});
+ // PiUI change from EMBER (2026-11-16): full-width brackets and punctuation end a bare URL ("（URL: https://…）" linked the "）").
+ s=s.replace(/(^|[\s(（：:])(https?:\/\/[^\s<（）「」『』、。，]+[^\s<.,;:!?)）」』、。，])/g,(m,p,u)=>{links.push('<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+u+"</a>");return p+"\u0000L"+(links.length-1)+"\u0000"});
+ s=s.replace(/\*\*([^*\n]+)\*\*/g,"<strong>$1</strong>").replace(/__([^_\n]+)__/g,"<strong>$1</strong>")
+    .replace(/(^|[^*])\*([^*\n]+)\*/g,"$1<em>$2</em>").replace(/(^|[^\w_])_([^_\n]+)_(?!\w)/g,"$1<em>$2</em>")
+    .replace(/~~([^~\n]+)~~/g,"<del>$1</del>");
+ s=s.replace(/\u0000L(\d+)\u0000/g,(_,i)=>links[+i]).replace(/\u0000C(\d+)\u0000/g,(_,i)=>"<code>"+esc(codes[+i])+"</code>");
+ return s}
+function isTableSep(l){return /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(l)&&l.includes("-")}
+function cells(l){let t=l.trim();if(t.startsWith("|"))t=t.slice(1);if(t.endsWith("|"))t=t.slice(0,-1);return t.split("|").map(c=>c.trim())}
+function blocks(lines){
+ const out=[];let i=0;
+ while(i<lines.length){const l=lines[i];
+  let m;
+  if(m=l.match(FENCE)){const fence=m[1],lang=m[2]||"";const buf=[];i++;let closed=false;
+   while(i<lines.length){if(lines[i].trim().startsWith(fence)){closed=true;i++;break}buf.push(lines[i]);i++}
+   out.push({t:"code",lang,text:buf.join("\n"),closed});continue}
+  if(!l.trim()){i++;continue}
+  if(m=l.match(/^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/)){out.push({t:"h",n:m[1].length,text:m[2]});i++;continue}
+  if(/^\s{0,3}([-*_])(\s*\1){2,}\s*$/.test(l)){out.push({t:"hr"});i++;continue}
+  if(/^\s{0,3}>/.test(l)){const buf=[];while(i<lines.length&&/^\s{0,3}>/.test(lines[i])){buf.push(lines[i].replace(/^\s{0,3}>\s?/,""));i++}out.push({t:"quote",children:blocks(buf)});continue}
+  if(l.includes("|")&&i+1<lines.length&&isTableSep(lines[i+1])){const head=cells(l);i+=2;const rows=[];while(i<lines.length&&lines[i].includes("|")&&lines[i].trim()){rows.push(cells(lines[i]));i++}out.push({t:"table",head,rows});continue}
+  if(LI.test(l)){const m0=l.match(LI),bi=m0[1].length,od=/\d/.test(m0[2]);const buf=[];while(i<lines.length){const x=lines[i],mx=x.match(LI);if(mx){if(mx[1].length<=bi+1&&/\d/.test(mx[2])!==od&&buf.length)break;buf.push(x);i++}else if(x.trim()&&/^\s{2,}/.test(x)&&buf.length){buf.push(x);i++}else break}out.push(list(buf));continue}
+  const buf=[];while(i<lines.length&&lines[i].trim()&&!FENCE.test(lines[i])&&!/^\s{0,3}(#{1,6}\s|>)/.test(lines[i])&&!LI.test(lines[i])&&!/^\s{0,3}([-*_])(\s*\1){2,}\s*$/.test(lines[i])&&!(lines[i].includes("|")&&i+1<lines.length&&isTableSep(lines[i+1]))){buf.push(lines[i]);i++}
+  if(!buf.length){buf.push(l);i++}
+  out.push({t:"p",text:buf.join("\n")})}
+ return out}
+function list(lines){
+ const m0=lines[0].match(LI);const base=m0[1].length;const ordered=/\d/.test(m0[2]);const start=ordered?parseInt(m0[2]):1;
+ const items=[];let cur=null;
+ for(const l of lines){const m=l.match(LI);
+  if(m&&m[1].length<=base+1){cur={text:m[3],sub:[]};items.push(cur)}
+  else if(cur)cur.sub.push(l)}
+ for(const it of items){if(it.sub.length){const s=it.sub;const fi=s.findIndex(x=>LI.test(x));
+   if(fi>0)it.text+="\n"+s.slice(0,fi).map(x=>x.trim()).join("\n");
+   it.child=fi>=0?list(s.slice(fi)):null;if(fi<0)it.text+="\n"+s.map(x=>x.trim()).join("\n")}}
+ return {t:"list",ordered,start,items}}
+function html(bs){return bs.map(b=>{switch(b.t){
+ case "code":return '<div class="cbk"><div class="cbh"><span>'+esc(b.lang||"code")+'</span><button type="button" class="cbc">コピー</button></div><pre><code>'+esc(b.text)+"</code></pre></div>";
+ case "h":return "<h"+b.n+">"+inline(b.text)+"</h"+b.n+">";
+ case "hr":return "<hr>";
+ case "quote":return "<blockquote>"+html(b.children)+"</blockquote>";
+ case "table":return '<div class="tbw"><table><thead><tr>'+b.head.map(c=>"<th>"+inline(c)+"</th>").join("")+"</tr></thead><tbody>"+b.rows.map(r=>"<tr>"+b.head.map((_,k)=>"<td>"+inline(r[k]||"")+"</td>").join("")+"</tr>").join("")+"</tbody></table></div>";
+ case "list":return (b.ordered?'<ol'+(b.start!==1?' start="'+b.start+'"':"")+">":"<ul>")+b.items.map(it=>"<li>"+inline(it.text).replace(/\n/g,"<br>")+(it.child?html([it.child]):"")+"</li>").join("")+(b.ordered?"</ol>":"</ul>");
+ default:return "<p>"+inline(b.text).replace(/\n/g,"<br>")+"</p>"}}).join("")}
+function render(md){return html(blocks(String(md||"").replace(/\r\n?/g,"\n").split("\n")))}
+function pin(s){const codes=[];s=s.replace(/`([^`\n]+)`/g,(_,c)=>{codes.push(c);return "\u0000C"+(codes.length-1)+"\u0000"});
+ s=s.replace(/\[([^\]\n]+)\]\(([^)\s]+)\)/g,(m,t,u)=>/^https?:\/\//i.test(u)?t+" ("+u+")":t)
+  .replace(/\*\*([^*\n]+)\*\*/g,"$1").replace(/__([^_\n]+)__/g,"$1").replace(/(^|[^*])\*([^*\n]+)\*/g,"$1$2").replace(/(^|[^\w_])_([^_\n]+)_(?!\w)/g,"$1$2").replace(/~~([^~\n]+)~~/g,"$1");
+ return s.replace(/\u0000C(\d+)\u0000/g,(_,i)=>codes[+i])}
+function plainB(bs,ind){ind=ind||"";return bs.map(b=>{switch(b.t){
+ case "code":return b.text;
+ case "h":return pin(b.text);
+ case "hr":return "――――";
+ case "quote":return plainB(b.children,ind);
+ case "table":return [b.head,...b.rows].map(r=>r.map(pin).join(" | ")).join("\n");
+ case "list":return b.items.map((it,k)=>ind+(b.ordered?(b.start+k)+". ":"・")+pin(it.text).replace(/\n/g,"\n"+ind+"  ")+(it.child?"\n"+plainB([it.child],ind+"  "):"")).join("\n");
+ default:return pin(b.text)}}).join("\n\n")}
+function plain(md){return plainB(blocks(String(md||"").replace(/\r\n?/g,"\n").split("\n")))}
+return {render,plain,esc}})();
+/*MD-END*/
+    // 2026-11-16: LFM3 often wraps its whole answer in ```markdown … ```. Only when the answer *starts* with such a fence,
+    // drop the opening line and the outer closing ``` line (text after it is kept); while streaming, before the close arrives, show the body as Markdown.
+    function unwrapMarkdownFence(raw) {
+      const text=String(raw??""); const m=text.match(/^\s*```(?:markdown|md)[ \t]*\r?\n/i);
+      if(!m) return text;
+      const body=text.slice(m[0].length); const lines=body.split("\n");
+      // Inner code blocks come in pairs, so the outer close has arrived only when the number of fence lines is odd.
+      const fences=lines.filter(l=>/^\s*```/.test(l)).length;
+      let close=-1; if(fences%2===1) for(let i=lines.length-1;i>=0;i--) if(/^\s*```\s*$/.test(lines[i])) { close=i; break; }
+      if(close<0) return body;
+      return [...lines.slice(0,close),...lines.slice(close+1)].join("\n");
+    }
+    const renderAnswer = (raw) => MD.render(unwrapMarkdownFence(raw));
+    let token = window.PIUI_TOKEN;
+    const memoryPolicy = window.PIUI_MEMORY_POLICY;
+    let tokenRefreshPromise=null;
+    const el = (id) => document.getElementById(id);
+    let assistantOutput=null, assistantRaw="", assistantFrame=0, assistantTarget=null, assistantRow=null;
+    const flushAssistant = () => { if(!assistantFrame) return; if(typeof cancelAnimationFrame==="function") cancelAnimationFrame(assistantFrame); assistantFrame=0; if(assistantTarget) assistantTarget.innerHTML=renderAnswer(assistantRaw); };
+    let piConnected=false;
+    let currentRunId=null, currentMode=null;  // 2026-11-18 (lfm3-edit): to fetch the diff of the running edit run
+    let hostMemoryState=null;
+    let historyRuns=[];
+    let selectedHistoryDetail=null;
+    let modelServerState=null;
+    let setupFolded=false;
+    const statusText = { ready:"接続済み", running:"実行中", verifying:"Pi終了・独立検証中", settled:"Pi処理完了", aborted:"中断", timeout:"時間切れ", failed:"失敗", interrupted:"中断", starting:"起動中", termination_unconfirmed:"Pi終了未確認", cleanup_pending:"一時領域の解除未確認", verifier_failed:"独立Verifier不合格", evidence_failed:"実行証拠の保存失敗", passed:"合格", not_observed:"未観測", not_run:"未実行" };
+    // 2026-11-15: per-model texts and memory policy (LFM3 default, Bonsai 2 selectable). The server sends both in modelServer.
+    const PROVIDER_KEY={"lfm3-local":"lfm3","lfm25-local":"lfm25","minicpm5-local":"minicpm5","bonsai25-local":"bonsai25","bonsai-mlx":"bonsai"}, PROVIDER_LABEL={"lfm3-local":"LFM3","lfm25-local":"LFM2.5","minicpm5-local":"MiniCPM5","bonsai25-local":"Bonsai 2.5","bonsai-mlx":"Bonsai"};
+    const pol = () => modelServerState?.policy || memoryPolicy;
+    const mName = () => modelServerState?.shortName || "モデル";
+    const modelServerTextFor = (status) => ({ checking:`${mName()}サーバー状態を確認中…`, stopped:`${mName()}サーバーは停止中です。必要なときに起動できます。`, starting:`${mName()}サーバーを起動中…（初回は時間がかかります）`, available:`${modelServerState?.modelName||mName()}サーバーは利用可能です。`, model_mismatch:`${modelServerState?.port||"?"}番で別のモデルが応答しています。`, error:`${mName()}サーバーを起動できませんでした。` })[status];
+    const setStatus = (text, warning=false) => { el("status").textContent=text; el("status").className=warning?"st warning":"st"; };
+    const scrollLog = () => { el("log").scrollTop=el("log").scrollHeight; };
+    const roleOf = (label) => label==="あなた"?"user":label==="Pi tool"?"tool":["エラー","イベント処理エラー","停止要求","再接続"].includes(label)?"error":"assistant";
+    const append = (label, text) => {
+      const row=document.createElement("div"); row.className=`row ${roleOf(label)}`;
+      const title=document.createElement("strong"); title.textContent=label+" ";
+      const body=document.createElement("span"); body.textContent=String(text ?? "");
+      row.append(title,body); el("messages").append(row); scrollLog();
+    };
+    const appendAssistantDelta = (text) => {
+      if(!assistantOutput) {
+        flushAssistant();
+        const row=document.createElement("div"); row.className="row assistant";
+        const title=document.createElement("strong"); title.textContent=`${mName()} `;
+        assistantOutput=document.createElement("div"); assistantOutput.className="md"; assistantRaw=""; row.append(title,assistantOutput); el("messages").append(row); assistantRow=row;
+      }
+      assistantRaw+=text;
+      assistantTarget=assistantOutput;
+      const draw=()=>{ assistantFrame=0; assistantTarget.innerHTML=renderAnswer(assistantRaw); scrollLog(); };
+      if(typeof requestAnimationFrame!=="function") draw();
+      else if(!assistantFrame) assistantFrame=requestAnimationFrame(draw);
+    };
+    async function refreshToken() {
+      if(tokenRefreshPromise) return tokenRefreshPromise;
+      tokenRefreshPromise=(async()=>{
+        const response=await fetch("/",{cache:"no-store"});
+        if(!response.ok) throw new Error(`PiUI token更新に失敗しました (HTTP ${response.status})`);
+        const html=await response.text();
+        const match=html.match(/window\.PIUI_TOKEN = "([A-Za-z0-9_-]+)";/);
+        if(!match) throw new Error("PiUIページから新しいtokenを確認できません");
+        token=match[1]; window.PIUI_TOKEN=token;
+      })().finally(()=>{tokenRefreshPromise=null;});
+      return tokenRefreshPromise;
+    }
+    async function authenticatedFetch(url, options, retry=true) {
+      const request=()=>fetch(url,{
+        ...options,
+        headers:{...(options.headers||{}),"X-PiUI-Token":token},
+        cache:"no-store"
+      });
+      let response=await request();
+      if(response.status===403&&retry) {
+        // The host rejects unauthorized requests before invoking any state-changing route.
+        await refreshToken();
+        response=await request();
+      }
+      return response;
+    }
+    const api = (url, body) => authenticatedFetch(url, {
+      method: body===undefined?"GET":"POST",
+      headers:body===undefined?{}:{"Content-Type":"application/json"},
+      body:body===undefined?undefined:JSON.stringify(body)
+    });
+    function updateHistoryControls() {
+      const selected=historyRuns.find(run=>run.run_id===el("historyRun").value);
+      const canResume=Boolean(selected?.resumable&&selectedHistoryDetail?.resumable&&!piConnected&&hostMemoryState?.status==="available"&&hostMemoryState.availableGiB>=pol().taskStart.readOnlyGiB&&modelServerState?.status==="available"&&((PROVIDER_KEY[selectedHistoryDetail?.run?.provider]||"bonsai")===(modelServerState?.modelKey||"bonsai")));
+      el("historyResume").disabled=!canResume;
+    }
+    function renderHistoryDetail(detail) {
+      selectedHistoryDetail=detail;
+      const run=detail.run;
+      const model=[run.provider,run.model_name,run.model_id].filter(Boolean).join(" / ")||"未確認";
+      const taskCount=Array.isArray(run.tasks)?run.tasks.length:0;
+      el("historyMeta").textContent=`${run.run_id} · ${run.status} · ${run.mode} · ${run.started_at||"開始時刻未記録"} · ${model} · task ${taskCount}件 · 会話記録 ${detail.evidence.conversation} / RPC記録 ${detail.evidence.events}${detail.resumable?" · 再開可能":" · 再開不可"}`;
+      const target=el("historyTranscript"); target.replaceChildren();
+      if(!detail.transcript.length) {
+        const empty=document.createElement("div"); empty.className="label"; empty.textContent="保存された会話本文はありません。"; target.append(empty);
+      } else for(const item of detail.transcript) {
+        const row=document.createElement("div"); row.className="row";
+        const label=document.createElement("strong"); label.textContent=({user:"あなた",assistant:(PROVIDER_LABEL[detail.run?.provider]||"Bonsai"),tool:"Pi tool",status:"状態"})[item.role]||item.role;
+        const text=document.createElement("div");
+        if(item.role==="assistant") { text.className="md"; text.innerHTML=renderAnswer(item.content); } else text.textContent=String(item.content??"");
+        row.append(label,text); target.append(row);
+      }
+      updateHistoryControls();
+    }
+    async function openHistoryRun() {
+      const runId=el("historyRun").value;
+      selectedHistoryDetail=null;
+      if(!runId) { el("historyMeta").textContent="保存済みrunがありません。"; el("historyTranscript").replaceChildren(); updateHistoryControls(); return; }
+      el("historyMeta").textContent="履歴を読み込んでいます…";
+      try {
+        const response=await api(`/api/runs/${encodeURIComponent(runId)}`);
+        const detail=await response.json();
+        if(!response.ok) throw new Error(detail.error||"履歴を読み込めません");
+        renderHistoryDetail(detail);
+      } catch(error) { el("historyMeta").textContent=`履歴の取得失敗: ${error.message}`; el("historyTranscript").replaceChildren(); updateHistoryControls(); }
+    }
+    async function refreshHistory() {
+      const prior=el("historyRun").value;
+      el("historyMeta").textContent="履歴一覧を読み込んでいます…";
+      try {
+        const response=await api("/api/runs");
+        const data=await response.json();
+        if(!response.ok) throw new Error(data.error||"履歴一覧を読み込めません");
+        historyRuns=Array.isArray(data.runs)?data.runs:[];
+        const selector=el("historyRun"); selector.replaceChildren();
+        for(const run of historyRuns) {
+          const option=document.createElement("option"); option.value=run.run_id;
+          const model=[run.provider,run.model_name].filter(Boolean).join(" / ")||"モデル未確認";
+          option.textContent=`${run.started_at||"日時未記録"} · ${run.status} · ${model}`;
+          selector.append(option);
+        }
+        if(!historyRuns.length) {
+          const empty=document.createElement("option"); empty.value=""; empty.textContent="保存済みrunなし"; selector.append(empty);
+          selectedHistoryDetail=null; el("historyMeta").textContent="保存済みrunはありません。"; el("historyTranscript").replaceChildren(); updateHistoryControls(); return;
+        }
+        selector.value=historyRuns.some(run=>run.run_id===prior)?prior:historyRuns[0].run_id;
+        await openHistoryRun();
+      } catch(error) {
+        el("historyMeta").textContent=`履歴一覧の取得失敗: ${error.message}`;
+        historyRuns=[]; selectedHistoryDetail=null; updateHistoryControls();
+      }
+    }
+    function showLoad(h) {
+      if(!h) return;
+      const cpu=Number.isFinite(h.cpuPercent)?`CPU ${h.cpuPercent}%`:"CPU 計測中";
+      const servers=(h.servers||[]).map((x)=>`${x.name} CPU ${x.cpuPercent}% / メモリ ${x.rssGiB} GiB`).join("、")||"推論サーバーなし";
+      const heat=h.thermal==="none"?"熱の警告なし":h.thermal==="warning"?"熱・性能の警告あり":"熱の状態不明";
+      el("load").textContent=`Macの負荷: ${cpu}（${h.cores}コア、負荷平均 ${h.load1} / ${h.load5}） · ${servers} · ${heat}`;
+      el("load").className=h.thermal==="warning"||(h.cpuPercent??0)>=85?"strip warning":"strip";
+    }
+    function showState(s) {
+      showLoad(s.hostLoad);
+      hostMemoryState=s.hostMemory||null;
+      piConnected=Boolean(s.connected);
+      if(piConnected&&!setupFolded) { el("setup").open=false; setupFolded=true; } else if(!piConnected) setupFolded=false;
+      showModelServer(s.modelServer);
+      const m=s.model;
+      el("model").textContent=m?.observed
+        ? `実行モデル: ${m.observed.name || "未確認"} (${m.observed.provider || "未確認"} / ${m.observed.id || "未確認"})`
+        : `実行モデル: ${m?.configuredName || "未確認"}（実provider/model確認待ち）`;
+      if(s.status) setStatus(statusText[s.status] || s.status);
+      if(m?.identityStatus==="mismatch") setStatus("モデル設定とPiの実行情報が不一致",true);
+      if(s.mode) el("mode").value=s.mode;
+      currentRunId=s.runId||null; currentMode=s.mode||null;
+      if(s.workspace) el("workspace").value=s.workspace;
+      const sessionActive=Boolean(s.connected);
+      el("mode").disabled=sessionActive;
+      el("workspace").readOnly=sessionActive||el("mode").value==="p1-fixture";
+      const memory=s.memory;
+      const hostCurrent=hostMemoryState?.status==="available"?hostMemoryState.availableGiB:null;
+      if(memory?.initialGiB!=null) {
+        const current=memory.currentGiB==null?"計測中":`${memory.currentGiB.toFixed(2)} GiB`;
+        const min=memory.minimumGiB==null?"計測中":`${memory.minimumGiB.toFixed(2)} GiB`;
+        const delta=memory.dropGiB==null?"計測中":`${memory.dropGiB.toFixed(2)} GiB`;
+        el("memory").textContent=`使用可能メモリ推定（システム全体）: 初期 ${memory.initialGiB.toFixed(2)} GiB / 現在 ${current} / 最低 ${min} / 低下 ${delta}`;
+      } else if(hostCurrent!==null) {
+        const pressure=hostMemoryState.memoryPressureFreePercent==null?"未計測":`${hostMemoryState.memoryPressureFreePercent}%`;
+        el("memory").textContent=`使用可能メモリ推定（システム全体）: 現在 ${hostCurrent.toFixed(2)} GiB / memory_pressure free ${pressure}`;
+      } else {
+        el("memory").textContent=`使用可能メモリ: ${hostMemoryState?.reason||"未計測"}`;
+      }
+      const currentMemory=memory?.currentGiB??hostCurrent;
+      const taskStartThreshold=s.mode==="p1-fixture"?(pol().taskStart.p1FixtureGiB ?? Infinity):pol().taskStart.readOnlyGiB;
+      const active=s.status==="running";
+      const minimumMemory=memory?.minimumGiB;
+      const warning=el("memoryWarning");
+      const pressureText=Number.isFinite(hostMemoryState?.memoryPressureFreePercent)?`free ${hostMemoryState.memoryPressureFreePercent}%`:"free未計測";
+      if(Number.isFinite(currentMemory)&&currentMemory<=pol().activeRun.strongWarningGiB) {
+        warning.textContent=`強いメモリ圧迫の目安: 現在 ${currentMemory.toFixed(2)} GiB。新しい依頼を止め、実行中なら「停止」を押してPiの終了を確認してください。サーバー停止はPiの終了確認後に行います。`;
+        warning.hidden=false;
+      } else if(Number.isFinite(currentMemory)&&currentMemory<=pol().activeRun.stopNewTasksGiB) {
+        warning.textContent=`メモリ低下の目安: 現在 ${currentMemory.toFixed(2)} GiB。新しい依頼を開始せず、必要ならPiの「停止」を使ってください。`;
+        warning.hidden=false;
+      } else if(!piConnected&&s.modelServer?.status==="available"&&(!Number.isFinite(currentMemory)||currentMemory<taskStartThreshold)) {
+        warning.textContent=`Pi接続を保留します。現在の実行モードの開始目安は使用可能メモリ推定 ${taskStartThreshold} GiB以上です（現在 ${Number.isFinite(currentMemory)?`${currentMemory.toFixed(2)} GiB`:"未計測"}）。`;
+        warning.hidden=false;
+      } else if(piConnected&&Number.isFinite(currentMemory)&&currentMemory<taskStartThreshold) {
+        warning.textContent=active
+          ? `使用可能メモリ推定がこのモードの新規作業目安 ${taskStartThreshold} GiBを下回っています（現在 ${currentMemory.toFixed(2)} GiB）。実行中の依頼は自動停止しません。低下が続く場合はPiの「停止」を使ってください。`
+          : `次のPi依頼を保留しています。現在の実行モードの開始目安は ${taskStartThreshold} GiB以上です（現在 ${currentMemory.toFixed(2)} GiB）。`;
+        warning.hidden=false;
+      } else if(!piConnected&&s.modelServer?.status!=="available"&&(!Number.isFinite(hostCurrent)||hostCurrent<pol().coldStart.availableGiB||!Number.isFinite(hostMemoryState.memoryPressureFreePercent)||hostMemoryState.memoryPressureFreePercent<pol().coldStart.memoryPressureFreePercent)) {
+        warning.textContent=Number.isFinite(hostCurrent)
+          ? `冷間起動を保留します。開始目安は使用可能メモリ推定${pol().coldStart.availableGiB} GiB以上かつmemory_pressure free ${pol().coldStart.memoryPressureFreePercent}%以上です（現在 ${hostCurrent.toFixed(2)} GiB / ${pressureText}）。`
+          : `冷間起動を保留します。システム全体の使用可能メモリを測定できません。`;
+        warning.hidden=false;
+      } else if(Number.isFinite(minimumMemory)&&minimumMemory<=pol().activeRun.stopNewTasksGiB) {
+        warning.textContent=`このrunでは使用可能メモリ推定が最低 ${minimumMemory.toFixed(2)} GiBまで低下しました。システム全体の値です。新しい依頼の前に回復を確認してください。`;
+        warning.hidden=false;
+      } else {
+        warning.textContent="";
+        warning.hidden=true;
+      }
+      el("abort").disabled=!(active||s.status==="verifying"); el("send").disabled=!s.connected||active||s.status==="verifying"||(s.mode==="p1-fixture"&&Boolean(s.p1Result))||!Number.isFinite(currentMemory)||currentMemory<taskStartThreshold||(s.mode==="lfm3-edit"&&s.status!=="ready");
+      el("start").disabled=piConnected||s.modelServer?.status!=="available"||!Number.isFinite(currentMemory)||currentMemory<taskStartThreshold;
+      el("disconnect").disabled=!s.connected||s.mode==="p1-fixture"||["running","starting","verifying"].includes(s.status);
+      el("newSession").disabled=el("disconnect").disabled;  // 2026-12-16: same conditions as 切断 (idle, not P1)
+      if(s.p1Result) showResult(s.p1Result);
+      updateHistoryControls();
+    }
+    function showModelServer(server) {
+      if(server&&!server.policy&&modelServerState?.policy) server={...modelServerState,...server};
+      modelServerState=server||null;
+      if(server?.modelKey) el("modelChoice").value=server.modelKey;
+      el("modelChoice").disabled=piConnected||server?.status==="starting"||!server?.modelKey;
+      const status=server?.status||"checking";
+      const lowColdStartMemory=!Number.isFinite(hostMemoryState?.availableGiB)||hostMemoryState.availableGiB<pol().coldStart.availableGiB||!Number.isFinite(hostMemoryState.memoryPressureFreePercent)||hostMemoryState.memoryPressureFreePercent<pol().coldStart.memoryPressureFreePercent;
+      const memoryHeld=status==="error"&&server?.error?.includes("冷間起動を保留しました");
+      const statusLabel=memoryHeld?`${mName()}サーバーの起動をメモリ回復まで保留しています。 ${server.error}`:(status==="error"&&server?.error?`${modelServerTextFor("error")} ${server.error}`:(modelServerTextFor(status)||modelServerTextFor("error")));
+      el("modelServerStatus").textContent=(status==="stopped"||status==="error")&&lowColdStartMemory?`${statusLabel} 冷間起動はメモリ回復まで保留します。`:statusLabel;
+      el("modelServerStatus").className=status==="available"?"status":status==="starting"||status==="checking"?"label":"warning";
+      el("modelServerStart").disabled=["checking","starting","available","model_mismatch"].includes(status)||((status==="stopped"||status==="error")&&lowColdStartMemory);
+      el("modelServerStart").textContent=status==="available"?"起動済み":status==="starting"?"起動中…":status==="model_mismatch"?"別モデルが使用中":memoryHeld&&lowColdStartMemory?"メモリ回復待ち":status==="error"?"再試行":"サーバーを起動";
+      const taskMinimum=el("mode").value==="p1-fixture"?(pol().taskStart.p1FixtureGiB ?? Infinity):pol().taskStart.readOnlyGiB;
+      el("start").disabled=piConnected||status!=="available"||!Number.isFinite(hostMemoryState?.availableGiB)||hostMemoryState.availableGiB<taskMinimum;
+      updateHistoryControls();
+    }
+    // 2026-11-18 (lfm3-edit): the copy-vs-original diff. Nothing is applied to the original folder.
+    async function showEditDiff() {
+      el("resultPanel").hidden=false; el("diffLabel").textContent="差分（写し → 元のフォルダには未反映）";
+      try {
+        const r=await api(`/api/edit-diff?run_id=${encodeURIComponent(currentRunId||"")}`);
+        const d=await r.json();
+        if(!r.ok) throw new Error(d.error||`HTTP ${r.status}`);
+        el("resultSummary").textContent=d.status==="ok"?"書き換え: OK（変わったファイルは1つ）。元のフォルダには反映していません。":`書き換え: 要確認（${d.reason}）。元のフォルダには反映していません。`;
+        el("resultSummary").className=d.status==="ok"?"status":"warning";
+        el("changedFiles").textContent=d.changed.length?`変更: ${d.changed.map(c=>`${c.change} ${c.file}`).join("; ")}`:"変更なし";
+        el("diff").textContent=d.diff||"差分なし";
+        el("diff").parentElement.open=true;
+      } catch(e) { el("resultSummary").textContent=`差分の取得に失敗: ${e.message}`; el("resultSummary").className="warning"; }
+    }
+    async function showResult(result) {
+      el("diffLabel").textContent="Git差分";
+      el("resultPanel").hidden=false;
+      el("resultSummary").textContent=`Pi: ${statusText[result.agent_status]||result.agent_status} / Pi内テスト: ${statusText[result.pi_test?.status]||result.pi_test?.status||"未観測"} / Piプロセス停止確認: ${result.process_shutdown?.confirmed?"確認済み":"未確認"} / 独立Verifier: ${statusText[result.independent_verifier?.status]||result.independent_verifier?.status||"未実行"} / scratch解除: ${result.workspace_cleanup?.confirmed?"確認済み":"未確認"} / 最終状態: ${statusText[result.status]||result.status}`;
+      try {
+        const r=await api("/api/run-result");
+        if(!r.ok) throw new Error(`HTTP ${r.status}`);
+        const bundle=await r.json();
+        if(bundle.changedFiles?.status==="available"&&Array.isArray(bundle.changedFiles.manifest?.git_status)) {
+          const files=bundle.changedFiles.manifest.git_status;
+          el("changedFiles").textContent=files.length?`変更ファイル: ${files.map(f=>`${f.status} ${f.path} (${f.kind}${f.sha256?`, sha256 ${f.sha256}`:""})`).join("; ")}`:"Git差分: 変更ファイルなし（証拠取得済み）";
+        } else {
+          el("changedFiles").textContent=`変更一覧の取得失敗: ${bundle.changedFiles?.error||"状態を確認できません"}`;
+        }
+        if(bundle.diff?.status==="available") el("diff").textContent=bundle.diff.content||"差分なし（証拠取得済み）";
+        else el("diff").textContent=`Git差分の取得失敗: ${bundle.diff?.error||"状態を確認できません"}`;
+      } catch(e) {
+        el("changedFiles").textContent=`変更一覧の取得失敗: ${e.message}`;
+        el("diff").textContent=`Git差分の取得失敗: ${e.message}`;
+      }
+    }
+    el("mode").addEventListener("change",()=>{
+      const fixture=el("mode").value==="p1-fixture", edit=el("mode").value==="lfm3-edit";
+      if(!edit) el("workspace").value=fixture?"/Users/YOU/Desktop/Void/PiUI/p0-fixture/workspace":"/Users/YOU/Desktop/Void/PiUI";
+      el("workspace").readOnly=fixture;
+      el("modeHelp").textContent=edit
+        ? "LFM3専用。作業フォルダを run の中へ写し（50 MBまで、.git・シンボリックリンクは写さない）、LFM3は写しだけを書き換えます。道具は読む・書き換える・探すだけ（コマンド実行・Web・Wikiなし）。依頼は1回だけ。終わると写しと元の差分を下に出し、変わったファイルが1つなら「OK」です。元のフォルダには反映しません（差分を見て人が反映します）。"
+        : fixture
+        ? "固定fixtureのみ。別APFS scratchで実行し、Piの書込み先をscratchとPi sessionに限定。外向き通信は拒否（localhost:8081のみ許可）。Pi thinkingはoff（P0互換）。元fixtureは変更しません。読み取り範囲の完全隔離は未認定。Pi終了を確認してからGit証拠・独立Verifierを実行しscratchを解除します。"
+        : "Piは読み取り専用toolsで動作します。作業フォルダ指定はOSレベルの隔離ではなく、読めるファイル範囲を制限しません。";
+      el("resultPanel").hidden=true;
+    });
+    let eventsConnected=false, eventConnecting=null, reconnectTimer=null, reconnectDelay=500;
+    function scheduleReconnect() {
+      if(reconnectTimer!==null) return;
+      reconnectTimer=setTimeout(async()=>{
+        reconnectTimer=null;
+        try { await connectEvents(); }
+        catch(e) {
+          setStatus(`イベント再接続に失敗: ${e.message}`,true);
+          reconnectDelay=Math.min(reconnectDelay*2,10_000);
+          scheduleReconnect();
+        }
+      },reconnectDelay);
+    }
+    async function connectEvents() {
+      if(eventsConnected) return;
+      if(eventConnecting) return eventConnecting;
+      eventConnecting=(async()=>{
+        const lastEventId=sessionStorage.getItem("piui-last-event-id");
+        const headers=lastEventId?{"Last-Event-ID":lastEventId}:{};
+        const r=await authenticatedFetch("/api/events",{headers});
+        if(!r.ok||!r.body) throw new Error("イベント接続に失敗");
+        eventsConnected=true; reconnectDelay=500;
+        void consumeEvents(r.body);
+      })();
+      try { await eventConnecting; } finally { eventConnecting=null; }
+    }
+    async function consumeEvents(body) {
+      try {
+        const reader=body.getReader(), decoder=new TextDecoder(); let buffer="";
+        while(true) {
+          const {value,done}=await reader.read(); if(done) break;
+          buffer+=decoder.decode(value,{stream:true}); let cut;
+          while((cut=buffer.indexOf("\n\n"))!==-1) {
+            const frame=buffer.slice(0,cut); buffer=buffer.slice(cut+2);
+            const id=frame.split("\n").find(line=>line.startsWith("id: "))?.slice(4);
+            const data=frame.split("\n").find(line=>line.startsWith("data: "));
+            if(!data) continue;
+            try {
+              const event=JSON.parse(data.slice(6));
+              if(event.kind==="state") showState(event.data);
+              else if(event.kind==="model_server") showModelServer(event.data);
+              else if(event.kind==="agent_settled") { setStatus("Pi終了・独立検証中"); el("abort").disabled=true; }
+              else if(event.kind==="run_result") { await showResult(event.data); setStatus(statusText[event.data.status]||event.data.status,event.data.status!=="settled"); el("abort").disabled=true; assistantOutput=null; }
+              else if(event.kind==="text") appendAssistantDelta(event.text);
+              else if(event.kind==="tool") append("Pi tool",event.text);
+              else if(event.kind==="error") { append("エラー",event.text); setStatus("失敗",true); }
+              else if(event.kind==="settled"&&currentMode==="lfm3-edit") { setStatus(event.aborted?"中断":"書き換え完了（差分を確認してください）"); el("abort").disabled=true; el("send").disabled=true; if(assistantOutput) flushAssistant(); assistantOutput=null; await showEditDiff(); }
+              else if(event.kind==="settled") { setStatus(event.aborted?"中断":"Pi処理完了（独立Verifier判定なし）"); el("abort").disabled=true; el("send").disabled=false; if(assistantOutput&&!event.aborted) { flushAssistant(); addAnswerCopy(assistantRow,assistantRaw); addCheckButton(); void saveIfWanted("/api/save-answer",{}); } assistantOutput=null; }
+              else if(event.kind==="agent_end") setStatus("応答処理中…");
+              else if(event.kind==="replay_gap") { append("再接続",event.text); const state=await api("/api/state"); if(state.ok) showState(await state.json()); }
+              if(id) sessionStorage.setItem("piui-last-event-id",id);
+            } catch(e) { append("イベント処理エラー",e.message); }
+          }
+        }
+      } catch(e) {
+        setStatus(`イベント接続が切れました。再接続します: ${e.message}`,true);
+      } finally {
+        eventsConnected=false;
+        scheduleReconnect();
+      }
+    }
+    el("modelChoice").addEventListener("change",async()=>{
+      const choice=el("modelChoice").value; el("modelChoice").disabled=true;
+      try { const r=await api("/api/model",{model:choice}); const data=await r.json(); if(!r.ok) throw new Error(data.error||"モデルを切り替えられません"); showState(data); setStatus(`${data.modelServer?.modelName||choice}を選択しました`); }
+      catch(e) { setStatus(e.message,true); if(modelServerState?.modelKey) el("modelChoice").value=modelServerState.modelKey; el("modelChoice").disabled=false; }
+    });
+    el("modelServerStart").addEventListener("click",async()=>{
+      el("modelServerStart").disabled=true;
+      showModelServer({status:"starting"});
+      try {
+        const r=await api("/api/model-server/start",{}); const data=await r.json();
+        if(!r.ok) throw new Error(data.error||"サーバー起動要求に失敗しました");
+        showModelServer(data);
+      } catch(e) { showModelServer({status:"error",error:e.message}); }
+    });
+    el("start").addEventListener("click",async()=>{
+      el("start").disabled=true; setStatus(`${mName()}へ接続中…`);
+      try {
+        await connectEvents();
+        const r=await api("/api/start",{workspace:el("workspace").value,mode:el("mode").value});
+        const data=await r.json(); if(!r.ok) throw new Error(data.error||"接続できません");
+        showState(data); if(data.connected) { setStatus(statusText[data.status]||"接続済み"); el("setup").open=false; } el("send").disabled=!data.connected;
+      } catch(e) { setStatus(e.message,true); el("start").disabled=false; }
+    });
+    el("disconnect").addEventListener("click",async()=>{
+      el("disconnect").disabled=true; setStatus("切断中…");
+      try {
+        const r=await api("/api/disconnect",{}); const data=await r.json(); if(!r.ok) throw new Error(data.error||"切断できません");
+        showState(data); setStatus("切断しました。モデルを切り替えられます。"); el("setup").open=true;
+      } catch(e) { setStatus(e.message,true); el("disconnect").disabled=false; }
+    });
+    // 2026-12-16 (user request): one button = 切断 + Piに接続 with the same model / mode / folder, and an empty chat.
+    el("newSession").addEventListener("click",async()=>{
+      el("newSession").disabled=true; el("disconnect").disabled=true; setStatus("新しいセッションを始めています…");
+      try {
+        let r=await api("/api/disconnect",{}); let data=await r.json(); if(!r.ok) throw new Error(data.error||"切断できません");
+        r=await api("/api/start",{workspace:el("workspace").value,mode:el("mode").value}); data=await r.json(); if(!r.ok) throw new Error(data.error||"接続できません");
+        el("messages").replaceChildren(); assistantOutput=null;
+        showState(data); setStatus(data.connected?"新しいセッションを始めました":(statusText[data.status]||"未接続"),!data.connected);
+      } catch(e) { setStatus(`新しいセッションを始められませんでした: ${e.message}`,true); el("setup").open=true; el("newSession").disabled=false; }
+    });
+    el("send").addEventListener("click",async()=>{
+      const message=el("prompt").value.trim(); if(!message) return;
+      assistantOutput=null; append("あなた",message); el("prompt").value=""; if(el("prompt").style) el("prompt").style.height="auto"; el("send").disabled=true; el("abort").disabled=false; setStatus("実行中");
+      try { const r=await api("/api/prompt",{message}); const data=await r.json(); if(!r.ok) throw new Error(data.error||"送信に失敗"); showState(data); }
+      catch(e) { append("エラー",e.message); setStatus("失敗",true); el("send").disabled=false; el("abort").disabled=true; }
+    });
+    el("abort").addEventListener("click",async()=>{
+      el("abort").disabled=true; setStatus("停止要求中。Piのsettledを確認しています…");
+      try { await api("/api/abort",{}); } catch(e) { append("停止要求",e.message); }
+    });
+    // 2026-11-16: history is a slide-in panel (EMBER-like); Cmd/Ctrl+Enter sends; the input grows with its text.
+    // Copy helper from EMBER: Clipboard API first, then a hidden textarea + execCommand("copy") where the API is refused.
+    async function copyText(t){try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);return true}}catch(e){}
+     const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.position="fixed";a.style.top="-1000px";a.style.fontSize="16px";document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();return ok}
+    const copyCode=async(e)=>{ const b=e.target?.closest?.(".cbc"); if(!b) return; const code=b.closest(".cbk")?.querySelector("pre code")?.textContent??""; b.textContent=(await copyText(code))?"コピー済み":"コピー不可"; };
+    el("log").addEventListener("click",copyCode); el("historyTranscript").addEventListener("click",copyCode);
+    // 2026-11-16: "答えを検査" under a finished answer (server runs LFM3/agent-test/answer_check.py on this run).
+    const CHECK_TITLES = [["url_unseen","開いても検索結果にも無い URL"],["url_seen_not_opened","検索結果に出ただけで開いていない URL"],["url_fetch_failed","開こうとして失敗した URL"],["number_not_in_sources","読んだものに無い数字"],["code_not_in_sources","読んだものに無いコード"],["claims_contradicted","読んだものと食い違う文"],["claims_unverified","読んだもので裏付けられない文"]];
+    function renderCheck(row,d) {
+      const card=document.createElement("div"); card.className="chk";
+      const s=d.summary||{}; const f=d.flags||{};
+      const head=document.createElement("div");
+      const total=CHECK_TITLES.reduce((n,[k])=>n+((f[k]||[]).length),0);
+      head.className=total?"":"ok";
+      head.textContent=total?`印 ${total} 件（文 ${s.claims??0}・URL ${s.urls??0}・数字 ${s.numbers??0} を照合）`:`印なし（文 ${s.claims??0}・URL ${s.urls??0}・数字 ${s.numbers??0} を照合）`;
+      card.append(head);
+      for(const [k,title] of CHECK_TITLES) {
+        let items=f[k]||[]; if(!items.length) continue;
+        if(k==="number_not_in_sources") items=(d.numbers||[]).filter(n=>n.found!=="source").map(n=>`${n.number}（${n.found==="question"?"質問にだけある":"どこにも無い"}）`);
+        const t=document.createElement("b"); t.textContent=title; card.append(t);
+        const ul=document.createElement("ul"); for(const x of items){ const li=document.createElement("li"); li.textContent=String(x); ul.append(li); } card.append(ul);
+      }
+      const note=document.createElement("div"); note.className="note";
+      note.textContent=(d.d1Used?"":"d1 が動いていないため、文ごとの裏付けは調べていません。")+"書かれていないこと（見落とし）はこの検査では分かりません。"+(d.savedAs?` 記録: ${d.savedAs}`:"");
+      card.append(note);
+      // 2026-12-15: hand the flags back to the model so it re-checks its own answer against the sources (sent as a normal visible prompt).
+      if(total) {
+        const rb=document.createElement("button"); rb.type="button"; rb.className="btn g"; rb.textContent="指摘を受けて見直す";
+        rb.addEventListener("click",()=>{
+          if(el("send").disabled) { rb.textContent="いまは送れません（実行中か未接続）。もう一度"; return; }
+          rb.disabled=true; rb.textContent="見直しを依頼しました";
+          el("prompt").value=rethinkPrompt(d); el("send").click();
+        });
+        card.append(rb);
+      }
+      row.replaceChildren(card); scrollLog();
+    }
+    function rethinkPrompt(d) {
+      // 2026-12-15 v2: short and narrow. v1 (full rewrite + change list) made LFM3 think until the 6,144-token limit with no answer.
+      const f=d.flags||{}; const items=[];
+      for(const [k] of CHECK_TITLES) {
+        let xs=f[k]||[]; if(k==="number_not_in_sources") xs=(d.numbers||[]).filter(n=>n.found!=="source").map(n=>n.number);
+        for(const x of xs) items.push(String(x));
+      }
+      const picked=items.slice(0,3);
+      return ["あなたの答えの次の箇所は、読んだ資料で確かめられませんでした。", ...picked.map(x=>`- ${x}`), "",
+        "資料を一度だけ確かめて、箇所ごとに1行で答えてください。形は「箇所 → 直した文」。資料に無ければ「箇所 → 資料では確認できない」。",
+        "答え全体は書き直さないでください。考えは短く。"].join("\n");
+    }
+    // 2026-11-16: opt-in saving into the working folder. PiUI's server writes a new .md file; Pi stays read-only.
+    try { el("saveResults").checked=localStorage.getItem("piui-save-results")==="1"; } catch {}
+    el("saveResults").addEventListener("change",()=>{ try { localStorage.setItem("piui-save-results",el("saveResults").checked?"1":"0"); } catch {} });
+    function noteRow(text,warn=false) { const row=document.createElement("div"); row.className="row check"; const c=document.createElement("div"); c.className=warn?"chk warning":"chk"; c.textContent=text; row.append(c); el("messages").append(row); scrollLog(); }
+    async function saveIfWanted(url,body) {
+      if(!el("saveResults").checked) return;
+      try { const r=await api(url,body); const d=await r.json(); if(!r.ok) throw new Error(d.error||"保存できませんでした"); noteRow(`作業フォルダに保存しました: ${d.savedTo}`); }
+      catch(e) { noteRow(`作業フォルダに保存できませんでした（${e.message}）`,true); }
+    }
+    // 2026-12-16 (user request): copy the finished answer (its Markdown text as received) from a button under the answer.
+    function addAnswerCopy(row,text) {
+      if(!row||!String(text||"").trim()) return;
+      const b=document.createElement("button"); b.type="button"; b.className="btn g ansCopy"; b.textContent="回答をコピー";
+      b.addEventListener("click",async()=>{ b.textContent=(await copyText(String(text).trim()))?"コピーしました":"コピーできませんでした"; });
+      row.append(b);
+    }
+    function addCheckButton() {
+      const row=document.createElement("div"); row.className="row check";
+      const b=document.createElement("button"); b.type="button"; b.className="btn g"; b.textContent="答えを検査";
+      b.addEventListener("click",async()=>{
+        b.disabled=true; b.textContent="検査中…";
+        try { const r=await api("/api/answer-check",{}); const d=await r.json(); if(!r.ok) throw new Error(d.error||"検査に失敗しました"); renderCheck(row,d); }
+        catch(e) { b.disabled=false; b.textContent=`検査できませんでした（${e.message}）。もう一度`; }
+      });
+      row.append(b); el("messages").append(row); scrollLog();
+    }
+    // 2026-11-16: research template "model choice" (server: /api/scout -> LFM3/agent-test/model_scout.py)
+    const SCOUT_NAME=/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
+    async function runScout() {
+      const word=el("scoutWord").value.trim(), org=el("scoutOrg").value.trim();
+      if(!SCOUT_NAME.test(word)) { el("scoutStatus").textContent="系列名は英数字と . _ - で入力してください（例: Wan、LTX、LFM）。"; el("scoutStatus").className="warning"; return; }
+      if(org&&!SCOUT_NAME.test(org)) { el("scoutStatus").textContent="公式アカウント名は英数字と . _ - で入力してください（例: Wan-AI）。"; el("scoutStatus").className="warning"; return; }
+      el("scoutRun").disabled=true; el("scoutStatus").className="label"; el("scoutStatus").textContent=`${word} を調べています…（1〜2分）`;
+      append("あなた",`モデル選び: ${word}${org?`（${org}）`:""}`);
+      try {
+        const r=await api("/api/scout",{word,org}); const d=await r.json(); if(!r.ok) throw new Error(d.error||"モデル選びに失敗しました");
+        const row=document.createElement("div"); row.className="row assistant";
+        const title=document.createElement("strong"); title.textContent="型: モデル選び ";
+        const body=document.createElement("div"); body.className="md"; body.innerHTML=MD.render(d.markdown);
+        row.append(title,body);
+        const note=document.createElement("div"); note.className="chk";
+        note.textContent=(d.llmUsed?"":"LFM3 サーバーが止まっていたので、コードで決まる部分だけです（原文の抜き出しと要約なし）。")+`記録: PiUI/scouts/${d.savedAs}.md`;
+        row.append(note);
+        if(Array.isArray(d.candidates)&&d.candidates.length>1&&!org) {
+          const alt=document.createElement("div"); alt.className="chk";
+          const t=document.createElement("span"); t.textContent="公式アカウントが違うときは選び直す: "; alt.append(t);
+          for(const c of d.candidates.slice(1)) { const b=document.createElement("button"); b.type="button"; b.className="btn g"; b.textContent=c.org; b.addEventListener("click",()=>{ el("scoutWord").value=word; el("scoutOrg").value=c.org; void runScout(); }); alt.append(b); }
+          row.append(alt);
+        }
+        el("messages").append(row); scrollLog();
+        el("scoutStatus").textContent=`${word}: 完了（公式アカウント ${d.org}）`;
+        await saveIfWanted("/api/save-scout",{savedAs:d.savedAs,workspace:el("workspace").value.trim()});
+      } catch(e) { append("エラー",e.message); el("scoutStatus").textContent=e.message; el("scoutStatus").className="warning"; }
+      finally { el("scoutRun").disabled=false; }
+    }
+    el("scoutRun").addEventListener("click",()=>{ void runScout(); });
+    el("scoutWord").addEventListener("keydown",(e)=>{ if(e.key==="Enter"&&!e.isComposing) { e.preventDefault(); void runScout(); } });
+    el("historyOpen").addEventListener("click",()=>{ el("app").className="app rv"; });
+    el("historyClose").addEventListener("click",()=>{ el("app").className="app"; });
+    el("prompt").addEventListener("keydown",(e)=>{ if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)&&!e.isComposing) { e.preventDefault(); if(!el("send").disabled) el("send").click(); } });
+    el("prompt").addEventListener("input",()=>{ const t=el("prompt"); if(!t.style) return; t.style.height="auto"; t.style.height=Math.min(t.scrollHeight,160)+"px"; });
+    el("historyRun").addEventListener("change",()=>{ void openHistoryRun(); });
+    el("historyRefresh").addEventListener("click",()=>{ void refreshHistory(); });
+    el("historyResume").addEventListener("click",async()=>{
+      const runId=el("historyRun").value;
+      if(!runId||el("historyResume").disabled) return;
+      el("historyResume").disabled=true; setStatus("保存済みPiセッションを再開しています…");
+      try {
+        await connectEvents();
+        const response=await api(`/api/runs/${encodeURIComponent(runId)}/resume`,{});
+        const data=await response.json();
+        if(!response.ok) throw new Error(data.error||"Piセッションを再開できません");
+        showState(data); setStatus(statusText[data.status]||"接続済み"); el("setup").open=false; el("app").className="app";
+      } catch(error) { setStatus(error.message,true); updateHistoryControls(); }
+    });
+    const refreshModelServerStatus=async()=>{
+      try { const r=await api("/api/state"); if(r.ok) showState(await r.json()); } catch {}
+    };
+    void refreshModelServerStatus();
+    setInterval(()=>{ void refreshModelServerStatus(); },2_000);
+    void refreshHistory();
+    void connectEvents().catch((e)=>{ setStatus(`イベント接続に失敗。再接続します: ${e.message}`,true); scheduleReconnect(); });
+  </script>
+</body>
+</html>
